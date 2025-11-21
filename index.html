@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xperia 1 VII AI 攝影大師課：光學變焦構圖挑戰</title>
+    <style>
+        /* CSS 樣式 (維持科技感風格) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d0d0d;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #00ffc4; /* 科技感青綠色 */
+            letter-spacing: 2px;
+            border-bottom: 2px solid #005040;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #fff;
+            margin-top: 40px;
+            font-size: 1.5em;
+        }
+
+        p {
+            font-size: 1.1em;
+            color: #a0a0a0;
+        }
+
+        #challenge-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 196, 0.2);
+        }
+
+        .drag-area, .drop-area {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+
+        .drop-area {
+            border: 2px dashed #00ffc4;
+            padding: 20px 0;
+            min-height: 200px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+        }
+
+        .drop-target {
+            width: 20%;
+            border: 1px solid #444;
+            padding: 10px;
+            background-color: #111;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #00ffc4;
+            font-weight: bold;
+        }
+        
+        /* 可拖曳物件的樣式 */
+        .draggable-item {
+            cursor: grab;
+            width: 180px;
+            /* 調整圖片高度以適應手機照片的比例，避免拉伸 */
+            height: 135px; 
+            border: 2px solid #333;
+            border-radius: 5px;
+            overflow: hidden;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        /* 圖片容器內的圖片，確保不會超出邊界 */
+        .draggable-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 確保圖片不變形，可能會裁切邊緣 */
+            display: block;
+        }
+
+        .draggable-item:hover {
+            border-color: #00ffc4;
+            box-shadow: 0 0 15px rgba(0, 255, 196, 0.5);
+        }
+
+        /* 放置物件後的樣式 */
+        .drop-target img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 3px;
+        }
+
+        #feedback {
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 1.2em;
+            min-height: 30px;
+        }
+
+        .success {
+            background-color: #004030;
+            color: #00ffc4;
+            border: 1px solid #00ffc4;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 10px rgba(0, 255, 196, 0.4); }
+            to { box-shadow: 0 0 20px rgba(0, 255, 196, 0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="challenge-container">
+        <h1>🔭 光學變焦魔術：構圖拖曳挑戰</h1>
+        <p>Xperia 1 VII 擁有獨特的望遠光學變焦鏡頭。請將下方的四個焦段影像，**依照從廣角到望遠**的順序，拖曳到上方的目標框中！</p>
+
+        <h2>⬇️ 廣角 (Wide) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ➡️ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 望遠 (Telephoto) </h2>
+        
+        <div id="drop-zone" class="drop-area">
+            <div class="drop-target" data-order="1">廣角 (0.7x)</div>
+            <div class="drop-target" data-order="2">標準 (1x)</div>
+            <div class="drop-target" data-order="3">望遠 (3.5x)</div>
+            <div class="drop-target" data-order="4">超望遠 (7.1x)</div>
+        </div>
+
+        <div id="feedback"></div>
+
+        <div id="drag-zone" class="drag-area">
+            <div class="draggable-item" draggable="true" data-focal="0.7x">
+                <img src="zoom_07x.jpg" alt="0.7x 廣角" />
+                <div style="padding: 5px; background-color: #333;">0.7x</div>
+            </div>
+            <div class="draggable-item" draggable="true" data-focal="7.1x">
+                <img src="zoom_71x.jpg" alt="7.1x 超望遠" />
+                <div style="padding: 5px; background-color: #333;">7.1x</div>
+            </div>
+            <div class="draggable-item" draggable="true" data-focal="1x">
+                <img src="zoom_1x.jpg" alt="1x 標準" />
+                <div style="padding: 5px; background-color: #333;">1x</div>
+            </div>
+            <div class="draggable-item" draggable="true" data-focal="3.5x">
+                <img src="zoom_35x.jpg" alt="3.5x 望遠" />
+                <div style="padding: 5px; background-color: #333;">3.5x</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const draggableItems = document.querySelectorAll('.draggable-item');
+            const dropTargets = document.querySelectorAll('.drop-target');
+            const dragZone = document.getElementById('drag-zone');
+            const feedback = document.getElementById('feedback');
+            
+            let draggedItem = null;
+
+            // 1. 隨機打亂拖曳區塊的圖片
+            const shuffle = (array) => {
+                const parent = array[0].parentNode;
+                // 使用 Fisher-Yates (Knuth) shuffle 算法
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    parent.insertBefore(array[j], array[i]);
+                }
+            };
+            shuffle(Array.from(draggableItems));
+
+            // 2. 拖曳事件處理
+            draggableItems.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    draggedItem = item;
+                    e.dataTransfer.setData('text/plain', item.dataset.focal); 
+                    setTimeout(() => item.style.opacity = '0.5', 0); 
+                });
+
+                item.addEventListener('dragend', () => {
+                    draggedItem.style.opacity = '1';
+                });
+            });
+
+            // 3. 放置事件處理
+            dropTargets.forEach(target => {
+                target.addEventListener('dragover', (e) => {
+                    e.preventDefault(); 
+                });
+
+                target.addEventListener('dragenter', (e) => {
+                    e.preventDefault();
+                    target.style.backgroundColor = '#404040'; 
+                });
+
+                target.addEventListener('dragleave', () => {
+                    target.style.backgroundColor = '#111';
+                });
+
+                target.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    target.style.backgroundColor = '#111';
+                    
+                    if (target.children.length > 0 && target.children[0].classList.contains('draggable-item')) return; 
+
+                    const focalLength = e.dataTransfer.getData('text/plain');
+                    const targetOrder = parseInt(target.dataset.order);
+
+                    // 判斷順序是否正確 (廣角到望遠: 0.7x -> 1x -> 3.5x -> 7.1x)
+                    let isCorrect = false;
+                    switch (targetOrder) {
+                        case 1: 
+                            if (focalLength === '0.7x') isCorrect = true;
+                            break;
+                        case 2: 
+                            if (focalLength === '1x') isCorrect = true;
+                            break;
+                        case 3: 
+                            if (focalLength === '3.5x') isCorrect = true;
+                            break;
+                        case 4: 
+                            if (focalLength === '7.1x') isCorrect = true;
+                            break;
+                    }
+
+                    if (isCorrect) {
+                        target.innerHTML = ''; 
+                        target.appendChild(draggedItem);
+                        draggedItem.draggable = false; 
+                        draggedItem.style.width = '100%'; 
+                        draggedItem.style.cursor = 'default';
+
+                        // 檢查是否所有都放置正確
+                        checkCompletion();
+                    } else {
+                        feedback.textContent = '❌ 順序不對喔！廣角鏡頭拍攝範圍最廣，望遠鏡頭拍攝範圍最窄，再試試看！';
+                        feedback.className = 'error';
+                    }
+                });
+            });
+
+            // 4. 檢查是否完成
+            const checkCompletion = () => {
+                let count = 0;
+                dropTargets.forEach(target => {
+                    // 檢查目標區是否包含被拖曳的項目 (確保它不是原始的文字)
+                    if (target.querySelector('.draggable-item')) {
+                        count++;
+                    }
+                });
+
+                if (count === dropTargets.length) {
+                    feedback.innerHTML = '✅ **恭喜！您已掌握光學變焦的構圖秘密！** (0.7x/1x/3.5x/7.1x) 光學變焦能帶來無損畫質的清晰特寫。';
+                    feedback.className = 'success';
+                }
+            };
+        });
+    </script>
+</body>
+</html>
