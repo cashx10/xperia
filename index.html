@@ -3,38 +3,169 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xperia 1 VII AI 攝影大師課：光學變焦構圖挑戰 (已支援手機觸控)</title>
+    <title>Xperia 1 VII AI 攝影大師課 (完整版)</title>
     <style>
-        /* CSS 樣式 (維持科技感風格) */
+        /* 全局與科技感樣式 */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #0d0d0d;
             color: #e0e0e0;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             text-align: center;
+        }
+
+        .section-container {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 30px;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 255, 196, 0.2);
+            position: relative;
         }
 
         h1 {
             color: #00ffc4; /* 科技感青綠色 */
             letter-spacing: 2px;
             border-bottom: 2px solid #005040;
-            padding-bottom: 10px;
+            padding-bottom: 15px;
+            margin-bottom: 40px;
         }
 
         h2 {
             color: #fff;
             margin-top: 40px;
-            font-size: 1.5em;
+            font-size: 1.8em;
+            margin-bottom: 20px;
         }
-
+        
         p {
             font-size: 1.1em;
             color: #a0a0a0;
         }
+        
+        /* 區塊一：點擊揭密樣式 */
+        #interface-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+        
+        #phone-display-container {
+            position: relative;
+            width: 350px; /* 模擬手機寬度 */
+            margin: 30px auto;
+        }
 
+        #phone-display-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* 確保熱點點擊範圍足夠大 */
+        .hotspot {
+            position: absolute;
+            background-color: rgba(0, 255, 196, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            border: 2px solid #00ffc4;
+            /* 讓熱點點擊範圍更直覺 */
+            transform: translate(-50%, -50%); 
+        }
+
+        #hs-zoom { /* 焦段切換 */
+            top: 80%; left: 35%; width: 100px; height: 30px;
+            border-radius: 15px; /* 調整為矩形熱點 */
+            transform: none; 
+            left: 50px; /* 根據介面圖調整位置 */
+            width: 150px;
+        }
+        #hs-settings { /* 設定齒輪 */
+            top: 80%; left: 75%; width: 40px; height: 40px;
+        }
+        #hs-mode { /* 模式切換 */
+            top: 90%; left: 50%; width: 90%; height: 30px;
+            border-radius: 15px;
+            transform: translate(-50%, -50%);
+        }
+
+        .hotspot:hover, .hotspot.active {
+            background-color: #00ffc4;
+            box-shadow: 0 0 15px #00ffc4;
+        }
+        
+        #reveal-info {
+            min-height: 50px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px dashed #333;
+            border-radius: 8px;
+            font-size: 1.1em;
+            color: #fff;
+            text-align: left;
+        }
+        
+        /* 區塊二：測驗樣式 */
+        #quiz-section {
+            padding: 30px;
+            background-color: #222;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        
+        .quiz-question {
+            font-size: 1.3em;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-option button {
+            background-color: #00ffc4;
+            color: #1a1a1a;
+            border: none;
+            padding: 10px 30px;
+            margin: 0 15px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .quiz-option button:hover {
+            background-color: #00e0b4;
+        }
+        
+        #quiz-feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .correct {
+            color: #00ffc4;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        .wrong {
+            color: #ff3333;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+
+        /* 區塊三：拖曳樣式 */
         #challenge-container {
-            max-width: 1000px;
             margin: 40px auto;
             background-color: #1a1a1a;
             padding: 30px;
@@ -48,13 +179,17 @@
             margin-top: 30px;
         }
         
-        /* 調整手機顯示時的佈局 */
         @media (max-width: 600px) {
             .drag-area {
-                flex-wrap: wrap; /* 換行顯示 */
+                flex-wrap: wrap; 
             }
             .draggable-item {
-                margin: 10px;
+                width: 45%; /* 手機上變為兩欄 */
+                height: auto;
+                margin: 10px 5px;
+            }
+            .drop-target {
+                width: 22%; /* 保持四欄 */
             }
         }
 
@@ -81,7 +216,6 @@
             font-weight: bold;
         }
         
-        /* 可拖曳物件的樣式 */
         .draggable-item {
             cursor: grab;
             width: 180px;
@@ -101,17 +235,16 @@
 
         .draggable-item:hover {
             border-color: #00ffc4;
-            box-shadow: 0 0 15px rgba(0, 255, 196, 0.5);
+            box-shadow: 0 0 15px #00ffc4;
         }
 
-        /* 放置物件後的樣式 */
         .drop-target img {
             max-width: 100%;
             height: auto;
             border-radius: 3px;
         }
 
-        #feedback {
+        #drag-feedback { 
             margin-top: 30px;
             padding: 15px;
             font-size: 1.2em;
@@ -133,46 +266,86 @@
 </head>
 <body>
 
-    <div id="challenge-container">
-        <h1>🔭 光學變焦魔術：構圖拖曳挑戰</h1>
-        <p>Xperia 1 VII 擁有獨特的望遠光學變焦鏡頭。請將下方的四個焦段影像，**依照從廣角到望遠**的順序，拖曳到上方的目標框中！</p>
-
-        <h2>⬇️ 廣角 (Wide) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ➡️ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 望遠 (Telephoto) </h2>
+    <div class="section-container">
+        <h1>📱 Xperia 1 VII AI 攝影大師課：捕捉真·感動</h1>
         
-        <div id="drop-zone" class="drop-area">
-            <div class="drop-target" data-order="1">廣角 (0.7x)</div>
-            <div class="drop-target" data-order="2">標準 (1x)</div>
-            <div class="drop-target" data-order="3">望遠 (3.5x)</div>
-            <div class="drop-target" data-order="4">超望遠 (7.1x)</div>
+        <h2>1. 點擊解鎖介面功能</h2>
+        <p>點擊手機介面上的綠色熱點，查看每個主要按鈕的功能！</p>
+        
+        <div id="interface-section">
+            <div id="phone-display-container">
+                <img src="camera_interface.jpg" alt="Xperia 1 VII 相機介面概覽" />
+                
+                <div class="hotspot" id="hs-zoom" data-info="**焦段光譜切換**：快速切換至 0.7x、1x、2x、3.5x 或 7.1x 光學焦段，提供創作者強大支援。"></div>
+                
+                <div class="hotspot" id="hs-settings" data-info="**設定齒輪**：調整長寬比、倒數計時器、閃光燈開關等基本功能設定。"></div>
+                
+                <div class="hotspot" id="hs-mode" data-info="**模式切換**：快速進入專業拍照、背景虛化、錄影或 AI 錄影模式。"></div>
+                
+            </div>
+            <div id="reveal-info">點擊熱點以了解更多...</div>
         </div>
 
-        <div id="feedback"></div>
+        
+        <h2>2. AI 智慧對焦：極速考驗</h2>
+        <p>AI 智慧技術為您實現最佳曝光、白平衡和精準對焦。請回答以下問題！</p>
+        
+        <div id="quiz-section">
+            <div class="quiz-question">
+                Xperia 1 VII 的 AI 眼部追蹤技術，只能對焦於「人眼」，無法追蹤「寵物眼」。這句話是對還是錯？
+            </div>
+            <div class="quiz-option">
+                <button data-answer="F">錯</button>
+                <button data-answer="T">對</button>
+            </div>
+            <div id="quiz-feedback"></div>
+        </div>
 
-        <div id="drag-zone" class="drag-area">
-            <div class="draggable-item" draggable="true" data-focal="0.7x">
-                <img src="zoom_07x.jpg" alt="0.7x 廣角" />
-                <div style="padding: 5px; background-color: #333;">0.7x</div>
+        
+        <h2 style="margin-top: 50px;">3. 光學變焦魔術：構圖拖曳挑戰</h2>
+        <p>Xperia 1 VII 的望遠光學變焦鏡頭（85-170 mm）。請將下方的四個焦段影像，**依照從廣角到望遠**的順序，拖曳到上方的目標框中！</p>
+
+        <div id="challenge-container">
+            <h2>⬇️ 廣角 (Wide) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ➡️ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 望遠 (Telephoto) </h2>
+            
+            <div id="drop-zone" class="drop-area">
+                <div class="drop-target" data-order="1">廣角 (0.7x)</div>
+                <div class="drop-target" data-order="2">標準 (1x)</div>
+                <div class="drop-target" data-order="3">望遠 (3.5x)</div>
+                <div class="drop-target" data-order="4">超望遠 (7.1x)</div>
             </div>
-            <div class="draggable-item" draggable="true" data-focal="7.1x">
-                <img src="zoom_71x.jpg" alt="7.1x 超望遠" />
-                <div style="padding: 5px; background-color: #333;">7.1x</div>
-            </div>
-            <div class="draggable-item" draggable="true" data-focal="1x">
-                <img src="zoom_1x.jpg" alt="1x 標準" />
-                <div style="padding: 5px; background-color: #333;">1x</div>
-            </div>
-            <div class="draggable-item" draggable="true" data-focal="3.5x">
-                <img src="zoom_35x.jpg" alt="3.5x 望遠" />
-                <div style="padding: 5px; background-color: #333;">3.5x</div>
+
+            <div id="drag-feedback"></div>
+
+            <div id="drag-zone" class="drag-area">
+                <div class="draggable-item" draggable="true" data-focal="0.7x">
+                    <img src="zoom_07x.jpg" alt="0.7x 廣角" />
+                    <div style="padding: 5px; background-color: #333;">0.7x</div>
+                </div>
+                <div class="draggable-item" draggable="true" data-focal="7.1x">
+                    <img src="zoom_71x.jpg" alt="7.1x 超望遠" />
+                    <div style="padding: 5px; background-color: #333;">7.1x</div>
+                </div>
+                <div class="draggable-item" draggable="true" data-focal="1x">
+                    <img src="zoom_1x.jpg" alt="1x 標準" />
+                    <div style="padding: 5px; background-color: #333;">1x</div>
+                </div>
+                <div class="draggable-item" draggable="true" data-focal="3.5x">
+                    <img src="zoom_35x.jpg" alt="3.5x 望遠" />
+                    <div style="padding: 5px; background-color: #333;">3.5x</div>
+                </div>
             </div>
         </div>
     </div>
 
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 區塊三: 拖曳挑戰相關變數與函式 ---
             const draggableItems = document.querySelectorAll('.draggable-item');
             const dropTargets = document.querySelectorAll('.drop-target');
-            const feedback = document.getElementById('feedback');
+            const dragFeedback = document.getElementById('drag-feedback');
             
             let draggedItem = null;
             let currentDropTarget = null;
@@ -188,13 +361,16 @@
             };
             shuffle(Array.from(draggableItems));
             
-            // --- 輔助函式：檢查是否重疊 (用於觸控放下) ---
-            const isOverlapping = (rect1, rect2) => {
-                return !(
-                    rect1.right < rect2.left || 
-                    rect1.left > rect2.right || 
-                    rect1.bottom < rect2.top || 
-                    rect1.top > rect2.bottom
+            // --- 輔助函式：檢查中心點是否位於目標區 (優化後的碰撞檢測) ---
+            const isCenterOverTarget = (itemRect, targetRect) => {
+                const centerX = itemRect.left + itemRect.width / 2;
+                const centerY = itemRect.top + itemRect.height / 2;
+                
+                return (
+                    centerX >= targetRect.left &&
+                    centerX <= targetRect.right &&
+                    centerY >= targetRect.top &&
+                    centerY <= targetRect.bottom
                 );
             };
 
@@ -219,12 +395,12 @@
                     item.style.cursor = 'default';
                     item.style.position = ''; 
                     item.style.transform = ''; 
-                    item.style.height = ''; // 移除高度限制，讓它適應 drop-target
+                    item.style.height = ''; 
                     checkCompletion();
                     return true;
                 } else {
-                    feedback.textContent = '❌ 順序不對喔！廣角鏡頭拍攝範圍最廣，望遠鏡頭拍攝範圍最窄，再試試看！';
-                    feedback.className = 'error';
+                    dragFeedback.textContent = '❌ 順序不對喔！廣角鏡頭拍攝範圍最廣，望遠鏡頭拍攝範圍最窄，再試試看！';
+                    dragFeedback.className = 'error';
                     return false;
                 }
             };
@@ -239,8 +415,8 @@
                 });
 
                 if (count === dropTargets.length) {
-                    feedback.innerHTML = '✅ **恭喜！您已掌握光學變焦的構圖秘密！** (0.7x/1x/3.5x/7.1x) 光學變焦能帶來無損畫質的清晰特寫。';
-                    feedback.className = 'success';
+                    dragFeedback.innerHTML = '✅ **恭喜！您已掌握光學變焦的構圖秘密！** (0.7x/1x/3.5x/7.1x) 光學變焦能帶來無損畫質的清晰特寫。';
+                    dragFeedback.className = 'success';
                 }
             };
 
@@ -290,29 +466,22 @@
             draggableItems.forEach(item => {
                 // 儲存原始樣式以便歸位
                 const originalStyle = {
-                    position: item.style.position,
-                    zIndex: item.style.zIndex,
-                    width: item.style.width,
-                    height: item.style.height,
-                    cursor: item.style.cursor
+                    position: item.style.position, zIndex: item.style.zIndex, width: item.style.width, 
+                    height: item.style.height, cursor: item.style.cursor
                 };
 
                 item.addEventListener('touchstart', (e) => {
-                    if (!item.draggable) return; // 鎖定已放置的項目
+                    if (!item.draggable) return; 
                     e.preventDefault(); 
                     draggedItem = item;
                     originalParent = item.parentNode;
                     
                     // 準備拖曳樣式
-                    item.style.position = 'fixed';
-                    item.style.zIndex = '1000';
-                    // 使用當前計算的尺寸，確保拖曳時不變形
-                    item.style.width = item.offsetWidth + 'px';
-                    item.style.height = item.offsetHeight + 'px'; 
+                    item.style.position = 'fixed'; item.style.zIndex = '1000';
+                    item.style.width = item.offsetWidth + 'px'; item.style.height = item.offsetHeight + 'px'; 
                     item.style.opacity = '0.8';
 
                     document.body.appendChild(item); // 將項目移動到 body，使其位於最上層
-
                 });
 
                 item.addEventListener('touchmove', (e) => {
@@ -324,14 +493,15 @@
                     item.style.left = touch.clientX - item.offsetWidth / 2 + 'px';
                     item.style.top = touch.clientY - item.offsetHeight / 2 + 'px';
 
-                    // 視覺反饋：檢查是否位於有效的放置區上方
+                    // 視覺反饋：檢查是否位於有效的放置區上方 (使用中心點檢測)
                     currentDropTarget = null;
+                    const itemRect = item.getBoundingClientRect();
+                    
                     dropTargets.forEach(target => {
                         target.style.backgroundColor = '#111'; 
                         const targetRect = target.getBoundingClientRect();
-                        const itemRect = item.getBoundingClientRect();
                         
-                        if (isOverlapping(itemRect, targetRect) && !target.querySelector('.draggable-item')) {
+                        if (isCenterOverTarget(itemRect, targetRect) && !target.querySelector('.draggable-item')) {
                             target.style.backgroundColor = '#404040';
                             currentDropTarget = target;
                         }
@@ -350,10 +520,48 @@
                         // 歸位
                         originalParent.appendChild(item);
                         Object.assign(item.style, originalStyle); 
-                        item.style.left = '';
-                        item.style.top = '';
+                        item.style.left = ''; item.style.top = '';
                     }
                     draggedItem = null;
+                });
+            });
+
+            // --- 區塊一: 點擊揭密邏輯 ---
+            const hotspots = document.querySelectorAll('.hotspot');
+            const revealInfo = document.getElementById('reveal-info');
+            
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', function() {
+                    // 移除所有熱點的 active 狀態
+                    hotspots.forEach(h => h.classList.remove('active'));
+                    
+                    // 設置當前熱點為 active
+                    this.classList.add('active');
+                    
+                    // 顯示資訊 (使用 innerHTML 支援粗體)
+                    revealInfo.innerHTML = this.getAttribute('data-info');
+                });
+            });
+
+            // --- 區塊二: AI 測驗邏輯 ---
+            const quizButtons = document.querySelectorAll('.quiz-option button');
+            const quizFeedback = document.getElementById('quiz-feedback');
+            const correctAnswer = 'F'; // 錯誤：Xperia 1 VII 能追蹤寵物眼。所以「只能追蹤人眼」這句話是錯的(F)。
+
+            quizButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const selectedAnswer = this.getAttribute('data-answer');
+                    
+                    if (selectedAnswer === correctAnswer) {
+                        quizFeedback.innerHTML = '✅ **回答正確！** Xperia 1 VII 的 AI 不僅能追蹤人眼，還能精準鎖定寵物眼，讓您的毛小孩照片也能清晰動人！';
+                        quizFeedback.className = 'correct';
+                    } else {
+                        quizFeedback.innerHTML = '❌ **回答錯誤！** 其實 Xperia 1 VII 的 AI 也能精準追蹤寵物眼！AI 讓對焦更輕鬆，讓您專注於構圖。';
+                        quizFeedback.className = 'wrong';
+                    }
+                    
+                    // 禁用按鈕
+                    quizButtons.forEach(btn => btn.disabled = true);
                 });
             });
 
