@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xperia 1 VII AI 攝影大師課：光學變焦構圖挑戰</title>
+    <title>Xperia 1 VII AI 攝影大師課：光學變焦構圖挑戰 (已支援手機觸控)</title>
     <style>
         /* CSS 樣式 (維持科技感風格) */
         body {
@@ -47,6 +47,17 @@
             justify-content: space-around;
             margin-top: 30px;
         }
+        
+        /* 調整手機顯示時的佈局 */
+        @media (max-width: 600px) {
+            .drag-area {
+                flex-wrap: wrap; /* 換行顯示 */
+            }
+            .draggable-item {
+                margin: 10px;
+            }
+        }
+
 
         .drop-area {
             border: 2px dashed #00ffc4;
@@ -74,18 +85,17 @@
         .draggable-item {
             cursor: grab;
             width: 180px;
-            /* 調整圖片高度以適應手機照片的比例，避免拉伸 */
             height: 135px; 
             border: 2px solid #333;
             border-radius: 5px;
             overflow: hidden;
             transition: transform 0.3s, opacity 0.3s;
         }
-        /* 圖片容器內的圖片，確保不會超出邊界 */
+        
         .draggable-item img {
             width: 100%;
             height: 100%;
-            object-fit: cover; /* 確保圖片不變形，可能會裁切邊緣 */
+            object-fit: cover; 
             display: block;
         }
 
@@ -162,26 +172,85 @@
         document.addEventListener('DOMContentLoaded', () => {
             const draggableItems = document.querySelectorAll('.draggable-item');
             const dropTargets = document.querySelectorAll('.drop-target');
-            const dragZone = document.getElementById('drag-zone');
             const feedback = document.getElementById('feedback');
             
             let draggedItem = null;
+            let currentDropTarget = null;
+            let originalParent = null;
 
             // 1. 隨機打亂拖曳區塊的圖片
             const shuffle = (array) => {
                 const parent = array[0].parentNode;
-                // 使用 Fisher-Yates (Knuth) shuffle 算法
                 for (let i = array.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     parent.insertBefore(array[j], array[i]);
                 }
             };
             shuffle(Array.from(draggableItems));
+            
+            // --- 輔助函式：檢查是否重疊 (用於觸控放下) ---
+            const isOverlapping = (rect1, rect2) => {
+                return !(
+                    rect1.right < rect2.left || 
+                    rect1.left > rect2.right || 
+                    rect1.bottom < rect2.top || 
+                    rect1.top > rect2.bottom
+                );
+            };
 
-            // 2. 拖曳事件處理
+            // --- 核心拖曳/放置邏輯 ---
+            const performDrop = (item, target) => {
+                const focalLength = item.dataset.focal;
+                const targetOrder = parseInt(target.dataset.order);
+                
+                let isCorrect = false;
+                switch (targetOrder) {
+                    case 1: if (focalLength === '0.7x') isCorrect = true; break;
+                    case 2: if (focalLength === '1x') isCorrect = true; break;
+                    case 3: if (focalLength === '3.5x') isCorrect = true; break;
+                    case 4: if (focalLength === '7.1x') isCorrect = true; break;
+                }
+
+                if (isCorrect) {
+                    target.innerHTML = '';
+                    target.appendChild(item);
+                    item.draggable = false;
+                    item.style.width = '100%';
+                    item.style.cursor = 'default';
+                    item.style.position = ''; 
+                    item.style.transform = ''; 
+                    item.style.height = ''; // 移除高度限制，讓它適應 drop-target
+                    checkCompletion();
+                    return true;
+                } else {
+                    feedback.textContent = '❌ 順序不對喔！廣角鏡頭拍攝範圍最廣，望遠鏡頭拍攝範圍最窄，再試試看！';
+                    feedback.className = 'error';
+                    return false;
+                }
+            };
+
+            // 4. 檢查是否完成
+            const checkCompletion = () => {
+                let count = 0;
+                dropTargets.forEach(target => {
+                    if (target.querySelector('.draggable-item')) {
+                        count++;
+                    }
+                });
+
+                if (count === dropTargets.length) {
+                    feedback.innerHTML = '✅ **恭喜！您已掌握光學變焦的構圖秘密！** (0.7x/1x/3.5x/7.1x) 光學變焦能帶來無損畫質的清晰特寫。';
+                    feedback.className = 'success';
+                }
+            };
+
+
+            // --- 桌面版 (滑鼠) 事件處理 ---
+
             draggableItems.forEach(item => {
                 item.addEventListener('dragstart', (e) => {
                     draggedItem = item;
+                    originalParent = item.parentNode;
                     e.dataTransfer.setData('text/plain', item.dataset.focal); 
                     setTimeout(() => item.style.opacity = '0.5', 0); 
                 });
@@ -191,7 +260,6 @@
                 });
             });
 
-            // 3. 放置事件處理
             dropTargets.forEach(target => {
                 target.addEventListener('dragover', (e) => {
                     e.preventDefault(); 
@@ -210,59 +278,85 @@
                     e.preventDefault();
                     target.style.backgroundColor = '#111';
                     
-                    if (target.children.length > 0 && target.children[0].classList.contains('draggable-item')) return; 
+                    if (target.querySelector('.draggable-item')) return; 
 
-                    const focalLength = e.dataTransfer.getData('text/plain');
-                    const targetOrder = parseInt(target.dataset.order);
-
-                    // 判斷順序是否正確 (廣角到望遠: 0.7x -> 1x -> 3.5x -> 7.1x)
-                    let isCorrect = false;
-                    switch (targetOrder) {
-                        case 1: 
-                            if (focalLength === '0.7x') isCorrect = true;
-                            break;
-                        case 2: 
-                            if (focalLength === '1x') isCorrect = true;
-                            break;
-                        case 3: 
-                            if (focalLength === '3.5x') isCorrect = true;
-                            break;
-                        case 4: 
-                            if (focalLength === '7.1x') isCorrect = true;
-                            break;
-                    }
-
-                    if (isCorrect) {
-                        target.innerHTML = ''; 
-                        target.appendChild(draggedItem);
-                        draggedItem.draggable = false; 
-                        draggedItem.style.width = '100%'; 
-                        draggedItem.style.cursor = 'default';
-
-                        // 檢查是否所有都放置正確
-                        checkCompletion();
-                    } else {
-                        feedback.textContent = '❌ 順序不對喔！廣角鏡頭拍攝範圍最廣，望遠鏡頭拍攝範圍最窄，再試試看！';
-                        feedback.className = 'error';
-                    }
+                    performDrop(draggedItem, target);
                 });
             });
 
-            // 4. 檢查是否完成
-            const checkCompletion = () => {
-                let count = 0;
-                dropTargets.forEach(target => {
-                    // 檢查目標區是否包含被拖曳的項目 (確保它不是原始的文字)
-                    if (target.querySelector('.draggable-item')) {
-                        count++;
-                    }
+            
+            // --- 手機版 (觸控) 事件處理 ---
+
+            draggableItems.forEach(item => {
+                // 儲存原始樣式以便歸位
+                const originalStyle = {
+                    position: item.style.position,
+                    zIndex: item.style.zIndex,
+                    width: item.style.width,
+                    height: item.style.height,
+                    cursor: item.style.cursor
+                };
+
+                item.addEventListener('touchstart', (e) => {
+                    if (!item.draggable) return; // 鎖定已放置的項目
+                    e.preventDefault(); 
+                    draggedItem = item;
+                    originalParent = item.parentNode;
+                    
+                    // 準備拖曳樣式
+                    item.style.position = 'fixed';
+                    item.style.zIndex = '1000';
+                    // 使用當前計算的尺寸，確保拖曳時不變形
+                    item.style.width = item.offsetWidth + 'px';
+                    item.style.height = item.offsetHeight + 'px'; 
+                    item.style.opacity = '0.8';
+
+                    document.body.appendChild(item); // 將項目移動到 body，使其位於最上層
+
                 });
 
-                if (count === dropTargets.length) {
-                    feedback.innerHTML = '✅ **恭喜！您已掌握光學變焦的構圖秘密！** (0.7x/1x/3.5x/7.1x) 光學變焦能帶來無損畫質的清晰特寫。';
-                    feedback.className = 'success';
-                }
-            };
+                item.addEventListener('touchmove', (e) => {
+                    if (!draggedItem) return;
+                    e.preventDefault(); 
+                    const touch = e.touches[0];
+
+                    // 移動物件到新的位置
+                    item.style.left = touch.clientX - item.offsetWidth / 2 + 'px';
+                    item.style.top = touch.clientY - item.offsetHeight / 2 + 'px';
+
+                    // 視覺反饋：檢查是否位於有效的放置區上方
+                    currentDropTarget = null;
+                    dropTargets.forEach(target => {
+                        target.style.backgroundColor = '#111'; 
+                        const targetRect = target.getBoundingClientRect();
+                        const itemRect = item.getBoundingClientRect();
+                        
+                        if (isOverlapping(itemRect, targetRect) && !target.querySelector('.draggable-item')) {
+                            target.style.backgroundColor = '#404040';
+                            currentDropTarget = target;
+                        }
+                    });
+                });
+
+                item.addEventListener('touchend', (e) => {
+                    if (!draggedItem) return;
+                    item.style.opacity = '1';
+                    
+                    if (currentDropTarget) {
+                        performDrop(item, currentDropTarget);
+                        currentDropTarget.style.backgroundColor = '#111';
+                        currentDropTarget = null;
+                    } else {
+                        // 歸位
+                        originalParent.appendChild(item);
+                        Object.assign(item.style, originalStyle); 
+                        item.style.left = '';
+                        item.style.top = '';
+                    }
+                    draggedItem = null;
+                });
+            });
+
         });
     </script>
 </body>
