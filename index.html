@@ -26,7 +26,7 @@
         }
 
         h1 {
-            color: #00ffc4; /* 科技感青綠色 */
+            color: #00ffc4; 
             letter-spacing: 2px;
             border-bottom: 2px solid #005040;
             padding-bottom: 15px;
@@ -67,33 +67,57 @@
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
         }
 
-        /* 確保熱點點擊範圍足夠大 */
+        /* Hotspot 基礎樣式與透明度設定 */
         .hotspot {
             position: absolute;
-            background-color: rgba(0, 255, 196, 0.5);
+            background-color: rgba(0, 255, 196, 0.5); /* 半透明綠點 */
             border-radius: 50%;
             cursor: pointer;
             transition: background-color 0.3s, box-shadow 0.3s;
             border: 2px solid #00ffc4;
-            /* 讓熱點點擊範圍更直覺 */
-            transform: translate(-50%, -50%); 
+            transform: translate(-50%, -50%); /* 讓 top/left 從中心點開始定位 */
         }
 
-        #hs-zoom { /* 焦段切換 */
-            top: 80%; left: 35%; width: 100px; height: 30px;
-            border-radius: 15px; /* 調整為矩形熱點 */
-            transform: none; 
-            left: 50px; /* 根據介面圖調整位置 */
-            width: 150px;
-        }
-        #hs-settings { /* 設定齒輪 */
-            top: 80%; left: 75%; width: 40px; height: 40px;
-        }
-        #hs-mode { /* 模式切換 */
-            top: 90%; left: 50%; width: 90%; height: 30px;
+        /* ---------------------------------
+        熱點位置 (使用百分比定位)
+        --------------------------------- */
+
+        /* 頂部功能列 */
+        #hs-google { top: 12.5%; left: 34%; width: 10%; height: 4%; } /* Google 智慧相機 */
+        #hs-flash { top: 12.5%; left: 45%; width: 10%; height: 4%; } /* 閃光燈開關 */
+        #hs-night { top: 12.5%; left: 59%; width: 10%; height: 4%; } /* 夜間模式(自動) */
+        #hs-macro { top: 12.5%; left: 70%; width: 10%; height: 4%; } /* 近拍模式切換(自動) */
+
+        /* 底部操作區 */
+        #hs-creative { top: 78.5%; left: 16%; width: 10%; height: 4%; } /* 創意外觀 */
+        
+        /* 焦段切換 - 矩形範圍 */
+        #hs-zoom { 
+            top: 80%; left: 45%; width: 55%; height: 5%; 
+            border-radius: 15px; 
+            transform: none;
+        } 
+        
+        /* 設定齒輪 */
+        #hs-settings { top: 80%; left: 88%; width: 8%; height: 4%; } /* 設定 */
+        
+        /* 前後相機切換 */
+        #hs-cam-switch { top: 85%; left: 88%; width: 8%; height: 5%; } /* 前後相機切換 */
+
+        /* 拍照鍵 - 圓形 */
+        #hs-shutter { 
+            top: 85%; left: 50%; width: 15%; height: 10%; 
+            border-radius: 50%;
+            border: 3px solid #fff;
+        } /* 拍照鍵, 長按可錄影/實體快門鍵 */
+        
+        /* 模式切換列 - 長條範圍 */
+        #hs-mode { 
+            top: 93.5%; left: 50%; width: 90%; height: 5%; 
             border-radius: 15px;
             transform: translate(-50%, -50%);
-        }
+        } /* 模式切換 */
+
 
         .hotspot:hover, .hotspot.active {
             background-color: #00ffc4;
@@ -184,12 +208,12 @@
                 flex-wrap: wrap; 
             }
             .draggable-item {
-                width: 45%; /* 手機上變為兩欄 */
+                width: 45%; 
                 height: auto;
                 margin: 10px 5px;
             }
             .drop-target {
-                width: 22%; /* 保持四欄 */
+                width: 22%; 
             }
         }
 
@@ -270,20 +294,30 @@
         <h1>📱 Xperia 1 VII AI 攝影大師課：捕捉真·感動</h1>
         
         <h2>1. 點擊解鎖介面功能</h2>
-        <p>點擊手機介面上的綠色熱點，查看每個主要按鈕的功能！</p>
+        <p>點擊手機介面上的半透明熱點，查看每個主要按鈕的功能！</p>
         
         <div id="interface-section">
             <div id="phone-display-container">
                 <img src="camera_interface.jpg" alt="Xperia 1 VII 相機介面概覽" />
                 
-                <div class="hotspot" id="hs-zoom" data-info="**焦段光譜切換**：快速切換至 0.7x、1x、2x、3.5x 或 7.1x 光學焦段，提供創作者強大支援。"></div>
+                <div class="hotspot" id="hs-google" data-info="**Google 智慧相機**：智慧識別場景，提供最佳拍攝建議。" style="top: 12.5%; left: 34%; width: 10%; height: 4%;"></div>
+                <div class="hotspot" id="hs-flash" data-info="**閃光燈開關**：切換閃光燈模式，包含自動、補光或關閉。" style="top: 12.5%; left: 46%; width: 10%; height: 4%;"></div>
+                <div class="hotspot" id="hs-night" data-info="**夜間模式(自動)**：自動優化低光環境下的拍攝效果。" style="top: 12.5%; left: 58%; width: 10%; height: 4%;"></div>
+                <div class="hotspot" id="hs-macro" data-info="**近拍模式切換(自動)**：靠近物體時，可自動切換至特寫鏡頭。" style="top: 12.5%; left: 69%; width: 10%; height: 4%;"></div>
+
+                <div class="hotspot" id="hs-creative" data-info="**創意外觀**：快速套用不同濾鏡和色調風格。" style="top: 77.5%; left: 16%; width: 10%; height: 4%;"></div>
+
+                <div class="hotspot" id="hs-zoom" data-info="**焦段切換**：快速切換至 0.7x、1x、2x、3.5x 或 7.1x 光學焦段。" style="top: 80%; left: 52%; width: 55%; height: 5%; border-radius: 15px; transform: translate(-50%, -50%);"></div>
                 
-                <div class="hotspot" id="hs-settings" data-info="**設定齒輪**：調整長寬比、倒數計時器、閃光燈開關等基本功能設定。"></div>
+                <div class="hotspot" id="hs-shutter" data-info="**拍照鍵, 長按可錄影**：點擊拍照；長按可快速啟動錄影。此處也是實體快門鍵的虛擬對應。" style="top: 85%; left: 50%; width: 15%; height: 10%; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.7);"></div>
                 
-                <div class="hotspot" id="hs-mode" data-info="**模式切換**：快速進入專業拍照、背景虛化、錄影或 AI 錄影模式。"></div>
+                <div class="hotspot" id="hs-mode" data-info="**模式切換**：專業拍照、背景虛化、錄影、AI 錄影等主要模式的切換列。" style="top: 93.5%; left: 50%; width: 85%; height: 4%; border-radius: 15px; transform: translate(-50%, -50%);"></div>
                 
+                <div class="hotspot" id="hs-settings" data-info="**設定**：調整畫質、格線、手動控制（對焦/快門速度）等進階設定。" style="top: 80%; left: 88%; width: 8%; height: 4%;"></div>
+                <div class="hotspot" id="hs-cam-switch" data-info="**前後相機切換**：切換至前鏡頭或後鏡頭。" style="top: 85%; left: 88%; width: 8%; height: 5%;"></div>
+
             </div>
-            <div id="reveal-info">點擊熱點以了解更多...</div>
+            <div id="reveal-info">點擊熱點以查看該功能介紹...</div>
         </div>
 
         
